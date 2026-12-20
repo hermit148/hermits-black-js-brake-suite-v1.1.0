@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="application-name" content="{{PRODUCT_NAME}}">
+  <meta name="application-version" content="{{VERSION}}">
+  <title>{{PRODUCT_NAME}} · JavaScript review</title>
+  <style>{{STYLES}}</style>
+</head>
+<body data-package="{{PACKAGE_NAME}}">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7.5 6-6 6 6 6m9-12 6 6-6 6m-3-15-3 18"/></symbol>
+  <symbol id="files" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 14h8m-8 3h5"/></symbol>
+  <symbol id="export-icon" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M1 12h5l3-8 5 16 3-8h6"/></symbol>
+  <symbol id="stack" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+</svg>
+<header><div class="top wide">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span><strong>Hermits Black</strong><small>JS Brake Suite</small></span></div>
+  <div class="local"><svg class="icon"><use href="#monitor"/></svg> Local workspace · v{{VERSION}}</div>
+</div></header>
+<main class="wide">
+  <div class="intro"><div><h1>JavaScript review<span class="accent">.</span></h1>
+    <p>Inspect prototype writes and fetch arguments in local source files.</p></div>
+    <button id="export" class="secondary" disabled><svg class="icon"><use href="#export-icon"/></svg>Export JSON</button>
+  </div>
+  <div class="workspace">
+    <section class="panel sources" aria-labelledby="sources-title">
+      <div class="panel-head"><h2 id="sources-title"><svg class="icon"><use href="#files"/></svg>Source files</h2>
+        <button id="reset" class="link" hidden>Clear all</button></div>
+      <div class="source-body">
+        <button id="browse" class="drop" aria-label="Choose local JavaScript files">
+          <span class="file-art" aria-hidden="true"><span class="back-file"></span><span class="front-file"><b>JS</b></span></span>
+          <strong>Drop JavaScript files here</strong>
+          <span class="browse-line">or <u>browse files</u></span>
+          <span class="formats">.js &nbsp; .mjs &nbsp; .cjs</span>
+        </button>
+        <input type="file" id="picker" accept=".js,.mjs,.cjs" multiple hidden>
+        <button id="import-har" class="secondary">Import browser capture (.har)</button>
+        <input type="file" id="capture-picker" accept=".har" hidden>
+        <details class="capture-guide">
+          <summary>How to capture JavaScript in Chrome</summary>
+          <p>A HAR is a file containing the network requests your browser recorded.</p>
+          <ol>
+            <li>In Chrome, open the page you want to review. If it requires a login, sign in normally first.</li>
+            <li>Right-click the page, choose <b>Inspect</b>, then open <b>Network</b>. Check <b>Preserve log</b> and click <b>Clear network log</b> to start fresh.</li>
+            <li>Reload the page. Requests should appear in the list. With DevTools open, use the features you want to review so their scripts load too.</li>
+            <li>To save the capture, choose <b>All</b>, clear any text filter, and click <b>Export HAR (sanitized)</b> in the Network toolbar. Save the <code>.har</code> file locally.</li>
+            <li>In Hermits Black, choose <b>Import browser capture (.har)</b> and select the saved file. Expand the import summary to see which scripts had readable content, then choose <b>Run review</b>.</li>
+          </ol>
+          <p>For one file, select the <b>JS</b> filter in Network. Right-click a script request, choose <b>Copy > Copy response</b>, and paste the text into a plain-text editor. Save it as <code>example.js</code> and drop it into <b>Source files</b>.</p>
+          <p>If the summary shows <b>Missing body</b>, the capture recorded the request without its source code. Try checking <b>Disable cache</b> in Network, reloading the page, and exporting again.</p>
+          <p>A sanitized HAR can still contain private URLs or response text. Keep it locally for review.</p>
+          <p><a href="https://developer.chrome.com/docs/devtools/network/reference#save-as-har" target="_blank" rel="noreferrer">Chrome Network panel reference</a></p>
+        </details>
+        <div id="capture-history" aria-label="Capture import summaries"></div>
+        <p id="notice" role="status" hidden></p>
+        <ul id="queue" aria-label="Selected files" hidden></ul>
+      </div>
+      <div class="actions"><span id="selection">No files selected</span>
+        <button id="run" class="primary" disabled><span>Run review</span><svg class="icon"><use href="#arrow"/></svg></button>
+        <button id="stop" class="secondary" hidden>Stop review</button></div>
+    </section>
+    <section class="status-panel" aria-labelledby="status-title">
+      <div class="status-head"><h2 id="status-title"><svg class="icon"><use href="#pulse"/></svg>Review status</h2>
+        <span class="lamp" aria-hidden="true"></span></div>
+      <div class="status-main"><strong id="phase">Idle</strong><p id="detail">Waiting for source files.</p></div>
+      <div class="progress-label"><label for="progress">File progress</label><span id="fraction">0 / 0</span></div>
+      <progress id="progress" value="0" max="1">0</progress>
+      <div class="metrics"><div><b id="pending">0</b><span>Queued</span></div><div><b id="passed">0</b><span>Reviewed</span></div><div><b id="failed">0</b><span>Errors</span></div></div>
+    </section>
+  </div>
+  <section class="panel output" aria-labelledby="output-title">
+    <div class="panel-head"><h2 id="output-title"><svg class="icon"><use href="#stack"/></svg>Review output</h2></div>
+    <div class="filters" role="group" aria-label="Result category">
+      <button data-view="review" aria-pressed="true">Prototype writes <span>0</span></button>
+      <button data-view="fetch_arguments" aria-pressed="false">Fetch arguments <span>0</span></button>
+      <button data-view="errors" aria-pressed="false">Errors <span>0</span></button>
+    </div>
+    <div id="results"></div>
+    <div id="pages" hidden><button class="link" id="prev">Previous</button><span id="page"></span><button class="link" id="next">Next</button></div>
+  </section>
+  <footer>
+    <span class="local-note"><span class="privacy-dot"></span>Files are processed in your browser.</span>
+    <span class="author-credit">
+      <span>By <strong id="author-name">{{AUTHOR}}</strong></span>
+      <a id="author-portfolio" href="{{PORTFOLIO}}" target="_blank" rel="noreferrer">Portfolio</a>
+      <a id="author-github" href="{{GITHUB}}" target="_blank" rel="noreferrer">GitHub</a>
+    </span>
+  </footer>
+  <p id="announcement" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript>Enable JavaScript to review local files.</noscript>
+</main>
+<!-- Bundled Acorn license
+{{LICENSE}}
+-->
+<script type="application/octet-stream" id="worker-source">{{WORKER}}</script>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

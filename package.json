@@ -1,0 +1,26 @@
+{
+  "name": "hermits-black-js-brake-suite",
+  "productName": "Hermits Black JS Brake Suite",
+  "version": "1.1.0",
+  "description": "Offline JavaScript source review for prototype writes and static fetch arguments.",
+  "private": true,
+  "bin": {
+    "hermits-black-js-brake-suite": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "ui": "node ui/build.js",
+    "test": "node --test test/review.test.js test/workspace.test.js test/har.test.js"
+  },
+  "dependencies": {
+    "acorn": "8.19.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "author": {
+    "name": "Ashwin Vadakkeel",
+    "url": "https://ashwin-vadakkeel-portfolio.vercel.app/"
+  },
+  "authorGitHub": "https://github.com/hermit148"
+}
